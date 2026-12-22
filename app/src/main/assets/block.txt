@@ -1,0 +1,119 @@
+# Lurt block list: host names, one per line. A request is blocked when its host is
+# listed, or sits under a listed host (ads.example.com under example.com).
+# Plain names only: nothing is fetched, nothing is compiled, nothing is remembered
+# but the set itself.
+
+# Google's ad and measurement estate
+doubleclick.net
+googleadservices.com
+googlesyndication.com
+google-analytics.com
+analytics.google.com
+googletagmanager.com
+googletagservices.com
+adservice.google.com
+pagead2.googlesyndication.com
+2mdn.net
+admob.com
+
+# The big independent exchanges
+adnxs.com
+rubiconproject.com
+pubmatic.com
+openx.net
+criteo.com
+criteo.net
+casalemedia.com
+smartadserver.com
+teads.tv
+spotxchange.com
+yieldmo.com
+sharethrough.com
+1rx.io
+adform.net
+adsrvr.org
+bidswitch.net
+tribalfusion.com
+contextweb.com
+indexww.com
+districtm.io
+
+# Recommendation widgets and native ads
+taboola.com
+outbrain.com
+revcontent.com
+mgid.com
+zemanta.com
+nativo.com
+plista.com
+
+# Measurement and session replay
+scorecardresearch.com
+quantserve.com
+quantcount.com
+comscore.com
+nielsen.com
+imrworldwide.com
+hotjar.com
+mouseflow.com
+fullstory.com
+inspectlet.com
+luckyorange.com
+clarity.ms
+mixpanel.com
+amplitude.com
+segment.io
+segment.com
+heapanalytics.com
+kissmetrics.com
+
+# Mobile attribution
+appsflyer.com
+adjust.com
+branch.io
+kochava.com
+onesignal.com
+airship.com
+urbanairship.com
+
+# Chinese ad and analytics networks
+pos.baidu.com
+cpro.baidu.com
+hm.baidu.com
+tanx.com
+alimama.com
+mmstat.com
+umeng.com
+cnzz.com
+growingio.com
+sensorsdata.cn
+talkingdata.com
+miaozhen.com
+gridsumdissector.com
+irs01.com
+51.la
+51yes.com
+admaster.com.cn
+
+# Western social and video trackers
+connect.facebook.net
+facebook.com/tr
+analytics.twitter.com
+static.ads-twitter.com
+ads.linkedin.com
+snap.licdn.com
+ads.pinterest.com
+ct.pinterest.com
+analytics.tiktok.com
+business-api.tiktok.com
+ads.tiktok.com
+
+# Popups, pushes and interstitials
+pushcrew.com
+pushengage.com
+izooto.com
+cleverpush.com
+subscribers.com
+optinmonster.com
+sleeknote.com
+sumo.com

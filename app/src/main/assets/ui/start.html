@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>新标签页</title>
+<style>
+  :root {
+    --accent: #8ab4ff;
+    font: 15px/1.4 "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  [data-mode="dark"] { --fg: #eef1f7; --fg2: rgb(238 241 247 / .68); --fg3: rgb(238 241 247 / .42); --card: rgb(255 255 255 / .1); --edge: rgb(255 255 255 / .14); color-scheme: dark; }
+  [data-mode="light"] { --fg: #161a22; --fg2: rgb(20 26 38 / .68); --fg3: rgb(20 26 38 / .45); --card: rgb(255 255 255 / .62); --edge: rgb(255 255 255 / .9); color-scheme: light; }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    color: var(--fg);
+    background: #0b0d12;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-family: inherit;
+    overflow: hidden;
+    position: relative;
+  }
+  #bg {
+    position: fixed; inset: 0;
+    background-size: cover; background-position: center;
+    background-color: #0b0d12;
+    transition: opacity .5s;
+    opacity: 0;
+  }
+  #bg.on { opacity: 1; }
+  #shade {
+    position: fixed; inset: 0;
+    background: linear-gradient(180deg, rgb(8 10 16 / .55), rgb(8 10 16 / .72) 60%, rgb(8 10 16 / .85));
+  }
+  [data-mode="light"] #shade { background: linear-gradient(180deg, rgb(240 244 250 / .5), rgb(240 244 250 / .78)); }
+
+  #wrap { position: relative; width: 100%; max-width: 560px; padding: 0 22px; }
+
+  #clock {
+    font-size: 58px; font-weight: 200; letter-spacing: -1.5px;
+    text-align: center; line-height: 1.05;
+    text-shadow: 0 2px 24px rgb(0 0 0 / .35);
+    font-variant-numeric: tabular-nums;
+  }
+  #day { text-align: center; color: var(--fg2); font-size: 13px; margin-top: 6px; letter-spacing: .6px; }
+
+  form {
+    margin: 30px 0 26px; display: flex; align-items: center; gap: 10px;
+    height: 48px; padding: 0 8px 0 16px;
+    border-radius: 15px;
+    background: var(--card);
+    border: 1px solid var(--edge);
+    backdrop-filter: blur(18px) saturate(1.2);
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  }
+  form input {
+    flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: none;
+    color: var(--fg); font: inherit; font-size: 15px;
+  }
+  form input::placeholder { color: var(--fg3); }
+  form button {
+    width: 36px; height: 36px; flex: none; border: 0; border-radius: 11px;
+    background: rgb(138 180 255 / .2); color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+  }
+  form svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  #tiles {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 8px;
+  }
+  .tile {
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+    border: 0; background: none; padding: 0; color: var(--fg);
+  }
+  .tile .dot {
+    width: 50px; height: 50px; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 600; color: #fff;
+    background: var(--card); border: 1px solid var(--edge);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 8px 20px -12px rgb(0 0 0 / .6);
+  }
+  .tile b { font-size: 11.5px; font-weight: 400; color: var(--fg2); max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tile:active .dot { transform: scale(.94); }
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="shade"></div>
+<div id="wrap">
+  <div id="clock">--:--</div>
+  <div id="day"></div>
+  <form id="f">
+    <input id="q" placeholder="搜索或输入地址" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="go">
+    <button type="submit" aria-label="打开">
+      <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+  </form>
+  <div id="tiles"></div>
+</div>
+
+<script>
+  const post = (m) => { try { window.LurtBridge.post(JSON.stringify(m)); } catch (_) {} };
+  const $ = (s) => document.querySelector(s);
+  let tiles = [];
+  let engine = 'bing';
+
+  function hue(s) {
+    let h = 0;
+    for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360;
+    return h;
+  }
+
+  function renderTiles() {
+    const box = $('#tiles');
+    box.innerHTML = '';
+    for (const t of tiles) {
+      const b = document.createElement('button');
+      b.className = 'tile';
+      const name = t.t || t.u || '';
+      const letter = (name.replace(/^https?:\/\/(www\.)?/, '')[0] || 'L').toUpperCase();
+      b.innerHTML = `<span class="dot" style="background:hsl(${hue(t.u || name)} 52% 44%)">${letter}</span><b>${name}</b>`;
+      b.onclick = () => post({ t: 'nav', u: t.u });
+      box.appendChild(b);
+    }
+  }
+
+  function tick() {
+    const d = new Date();
+    $('#clock').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    const days = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+    $('#day').textContent = `${d.getMonth() + 1} 月 ${d.getDate()} 日  ${days[d.getDay()]}`;
+  }
+
+  $('#f').onsubmit = (e) => {
+    e.preventDefault();
+    const q = $('#q').value.trim();
+    if (!q) return;
+    post({ t: 'nav', u: q });
+  };
+
+  // The browser tells this page what to show; until then it is just a clock.
+  window.LurtPage = {
+    on(m) {
+      if (m.t === 'start') {
+        document.documentElement.dataset.mode = m.theme === 'light' ? 'light' : 'dark';
+        tiles = m.tiles || [];
+        engine = m.engine || 'bing';
+        renderTiles();
+        if (m.bg) showBg(m.bg);
+      }
+      if (m.t === 'bg' && m.url) showBg(m.url);
+    },
+  };
+
+  function showBg(url) {
+    const el = $('#bg');
+    const img = new Image();
+    img.onload = () => {
+      el.style.backgroundImage = `url("${url}")`;
+      el.classList.add('on');
+    };
+    img.src = url;
+  }
+
+  tick();
+  setInterval(tick, 20000);
+  post({ t: 'startReady' });
+</script>
+</body>
+</html>

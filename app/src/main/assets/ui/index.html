@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Lurt</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+
+<div id="chrome">
+  <div id="bar">
+    <button id="back" class="icon" aria-label="后退"></button>
+    <button id="fwd" class="icon" aria-label="前进"></button>
+    <div id="omni">
+      <span id="lock"></span>
+      <input id="addr" placeholder="搜索或输入地址" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="go">
+      <div id="progress"></div>
+    </div>
+    <button id="star" class="icon" aria-label="收藏"></button>
+    <button id="shield" class="icon" aria-label="拦截"><span id="shield-n"></span></button>
+    <button id="menu" class="icon" aria-label="菜单"></button>
+  </div>
+  <div id="tabbar">
+    <div id="strip"></div>
+    <button id="newtab" aria-label="新建标签页"></button>
+  </div>
+</div>
+
+<div id="sheet"></div>
+<div id="toast"></div>
+
+<script src="ui.js"></script>
+</body>
+</html>
